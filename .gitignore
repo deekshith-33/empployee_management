@@ -16,4 +16,4 @@ data/*.json
 
 # IDE settings
 .vscode/
-.idea/
+.idea/frontend/node_modules/ 

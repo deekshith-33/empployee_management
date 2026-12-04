@@ -11,7 +11,7 @@ from schema.schema import (
     EmployeeUpdate,
     PaginatedEmployeeResponse,
 )
-import service
+from service import employeeservice
 
 router = APIRouter(
     prefix="/employees",
@@ -33,7 +33,7 @@ def get_employees(
     current_user: User = Depends(get_current_user),
 ):
     """Any authenticated user can list employees with pagination, filtering, sorting, and search."""
-    return service.get_all_employees(
+    return employeeservice.get_all_employees(
         db=db,
         page=page,
         limit=limit,
@@ -53,7 +53,7 @@ def get_employee(
     current_user: User = Depends(get_current_user),
 ):
     """Admins can view any employee; regular employees can only view their own profile."""
-    employee = service.get_employee_by_id(employee_id, db)
+    employee = employeeservice.get_employee_by_id(employee_id, db)
 
     if current_user.role != "admin" and employee.get("user_id") != current_user.id:
         raise HTTPException(
@@ -71,7 +71,7 @@ def create_employee(
     admin_user: User = Depends(require_admin),
 ):
     """Only admins can create new employees."""
-    return service.create_new_employee(payload, db)
+    return employeeservice.create_new_employee(payload, db)
 
 
 @router.put("/{employee_id}", response_model=EmployeeResponse)
@@ -82,7 +82,7 @@ def update_employee(
     admin_user: User = Depends(require_admin),
 ):
     """Only admins can update employee records."""
-    return service.update_existing_employee(employee_id, payload, db)
+    return employeeservice.update_existing_employee(employee_id, payload, db)
 
 
 @router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -92,4 +92,4 @@ def delete_employee(
     admin_user: User = Depends(require_admin),
 ):
     """Only admins can delete employees."""
-    service.delete_existing_employee(employee_id, db)
+    employeeservice.delete_existing_employee(employee_id, db)
