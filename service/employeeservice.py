@@ -53,7 +53,6 @@ def get_all_employees(
 
     query = db.query(Employee)
 
-    # 1. Search across first_name, last_name, or email (case-insensitive)
     if search:
         pattern = f"%{search.strip()}%"
         query = query.filter(
@@ -64,7 +63,6 @@ def get_all_employees(
             )
         )
 
-    # 2. Filtering
     if department_id is not None:
         query = query.filter(Employee.department_id == department_id)
     if min_salary is not None:
@@ -72,14 +70,11 @@ def get_all_employees(
     if max_salary is not None:
         query = query.filter(Employee.salary <= max_salary)
 
-    # 3. Total count before pagination
     total = query.count()
 
-    # 4. Sorting
     sort_column = ALLOWED_SORT_FIELDS[sort_by]
     query = query.order_by(desc(sort_column) if order.lower() == "desc" else asc(sort_column))
 
-    # 5. Pagination
     offset = (page - 1) * limit
     employees = query.offset(offset).limit(limit).all()
     total_pages = math.ceil(total / limit) if total > 0 else 1

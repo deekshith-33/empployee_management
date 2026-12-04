@@ -196,7 +196,7 @@ Create a `.env` file in the project root directory.
 Example:
 
 ```env
-DATABASE_URL=postgresql+psycopg://username:password@localhost:5432/employee_management
+DATABASE_URL=postgresql+psycopg://<username>:password@localhost:5432/employee_management
 ```
 
 Replace the username and password with your PostgreSQL credentials.

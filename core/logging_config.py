@@ -2,6 +2,8 @@ import json
 import logging
 import sys
 from datetime import datetime, timezone
+import os
+from logging .handlers import RotatingFileHandler
 
 
 class StructuredFormatter(logging.Formatter):
@@ -12,7 +14,7 @@ class StructuredFormatter(logging.Formatter):
             "logger": record.name,
             "message": record.getMessage(),
         }
-        # Include any extra structured fields attached to the log record
+        
         if hasattr(record, "extra_data") and isinstance(record.extra_data, dict):
             log_payload.update(record.extra_data)
 
@@ -23,13 +25,32 @@ class StructuredFormatter(logging.Formatter):
 
 
 def setup_logging() -> logging.Logger:
+    #1 Ensure the log directory exists
+    log_dir = "logs"
+    os.makedirs(log_dir, exist_ok=True)
+    log_file_path = os.path.join(log_dir, "app.log")
+
     logger = logging.getLogger("emp_mgmt")
     logger.setLevel(logging.INFO)
 
     if not logger.handlers:
-        handler = logging.StreamHandler(sys.stdout)
-        handler.setFormatter(StructuredFormatter())
-        logger.addHandler(handler)
+       formatter = StructuredFormatter()
+
+        # 2. Console handler (terminal output)
+       console_handler = logging.StreamHandler(sys.stdout)
+       console_handler.setFormatter(formatter)
+
+        # 3. Rotating file handler (saves to logs/app.log, max 5MB per file, keeps 5 backups)
+       file_handler = RotatingFileHandler(
+            log_file_path,
+            maxBytes=5 * 1024 * 1024, 
+            backupCount=5,
+            encoding="utf-8",
+        )
+       file_handler.setFormatter(formatter)
+
+       logger.addHandler(console_handler)
+       logger.addHandler(file_handler)
 
     logger.propagate = False
     return logger
