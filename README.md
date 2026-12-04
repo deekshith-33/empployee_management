@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Employee Management System
 
 ## Setup Instructions
@@ -7,7 +6,6 @@
    ```bash
    python -m venv venv
    venv\Scripts\activate
-=======
 
 # Employee Management System
 
@@ -250,4 +248,3 @@ Through this project, I gained practical experience with:
 ---
 
 *This project is being developed incrementally as part of my backend development learning journey.*
->>>>>>> 
